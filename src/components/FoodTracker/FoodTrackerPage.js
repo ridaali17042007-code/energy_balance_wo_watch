@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { collection, query, getDocs, addDoc, deleteDoc, updateDoc, doc, Timestamp, orderBy, limit } from 'firebase/firestore';
 import { db } from '../../firebase-config';
 import { useAuth } from '../../AuthContext'; // single source of auth truth
+import { ArrowLeft, Utensils, Settings } from 'lucide-react';
 import "../Common.css";
 import './FoodTrackerPage.css';
 
@@ -175,6 +176,7 @@ function FoodTrackerPage() {
   );
 
   const [searchFocused, setSearchFocused] = useState(false);
+  const [showProfileMenu, setShowProfileMenu] = useState(false);
 
   // Search service state
   const [searchServiceReady, setSearchServiceReady] = useState(false);
@@ -268,6 +270,11 @@ function FoodTrackerPage() {
       console.error('Error during logout:', error);
       navigate('/login', { replace: true });
     }
+  };
+
+  const getInitials = (name) => {
+    if (!name) return 'U';
+    return name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
   };
 
   // Handle delete entry
@@ -1292,31 +1299,69 @@ const entryData = {
 
   return (
     <div className="food-tracker-container">
-      {/* Animated background elements */}
-      <div className="bg-animation">
-        <div className="card-glow"></div>
-        <div className="floating-shape shape-1"></div>
-        <div className="floating-shape shape-2"></div>
-        <div className="floating-shape shape-3"></div>
-        <div className="floating-shape shape-4"></div>
-        <div className="floating-shape shape-5"></div>
-        <div className="floating-shape shape-6"></div>
+      {/* Animated background elements - matching Dashboard/Symptom Tracker */}
+      <div className="bg-shapes-food">
+        <div className="bg-shape-food bg-shape-1-food"></div>
+        <div className="bg-shape-food bg-shape-2-food"></div>
+        <div className="bg-shape-food bg-shape-3-food"></div>
+        <div className="bg-shape-food bg-shape-4-food"></div>
       </div>
 
-      <div className="food-tracker-content">
-        {/* Header */}
-        <div className="tracker-header">
-          <button onClick={handleBack} className="back-button">
-            ← Back to Dashboard
-          </button>
-          <button onClick={handleLogout} className="logout-btn">
-            Logout
-          </button>
+      {/* Header - Consistent with other pages */}
+      <header className="food-tracker-header">
+        <div className="header-left-food">
+          <Utensils className="header-icon-food" size={24} />
+          <h1 className="food-tracker-title">Smart Meal Tracker</h1>
         </div>
 
-        {/* Title */}
-        <h2>🍽️ Smart Meal Tracker</h2>
+        <div className="header-actions-food">
+          <button 
+            className="header-btn-food"
+            onClick={() => navigate('/dashboard')}
+          >
+            <ArrowLeft size={18} />
+            <span>Back to Dashboard</span>
+          </button>
 
+          <div className="profile-section-food">
+            <button 
+              className="profile-circle-food"
+              onClick={() => setShowProfileMenu(!showProfileMenu)}
+              onBlur={() => setTimeout(() => setShowProfileMenu(false), 200)}
+            >
+              {getInitials(authProfile?.name)}
+            </button>
+
+            {showProfileMenu && (
+              <div className="profile-dropdown-food">
+                <button 
+                  className="dropdown-item-food"
+                  onClick={() => {
+                    setShowProfileMenu(false);
+                    navigate('/personal-settings');
+                  }}
+                >
+                  <Settings size={18} />
+                  <span>Settings</span>
+                </button>
+                <button 
+                  className="dropdown-item-food logout"
+                  onClick={() => {
+                    setShowProfileMenu(false);
+                    handleLogout();
+                  }}
+                >
+                  <ArrowLeft size={18} />
+                  <span>Log out</span>
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      </header>
+
+      <div className="food-tracker-content">
+        {/* Tabs Navigation */}
         <div className="food-tabs">
           {TABS.map(t => (
             <button

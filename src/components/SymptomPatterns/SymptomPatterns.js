@@ -10,7 +10,7 @@ import './SymptomPatterns.css';
 
 const SymptomPatterns = () => {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, profile, signOut } = useAuth();
   const uid = user?.uid ?? null;
   const [symptomData, setSymptomData] = useState({});
   const [customSymptoms, setCustomSymptoms] = useState({});
@@ -20,6 +20,12 @@ const SymptomPatterns = () => {
   const [hoveredDay, setHoveredDay] = useState(null);
   const [timeRange, setTimeRange] = useState(90);
   const [tooltipPos, setTooltipPos] = useState({ x: 0, y: 0 });
+  const [showProfileMenu, setShowProfileMenu] = useState(false);
+
+  const getInitials = (name) => {
+    if (!name) return 'U';
+    return name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+  };
 
   // Default symptom definitions (same as tracker)
   const defaultSymptomCategories = useMemo(() => ({
@@ -361,6 +367,15 @@ const SymptomPatterns = () => {
     });
   };
 
+  const handleLogout = async () => {
+    try {
+      await signOut();
+    } catch (error) {
+      console.error('Error during logout:', error);
+      navigate('/login', { replace: true });
+    }
+  };
+
   const getValueLabel = (value) => {
     if (value === null || value === undefined) return 'No data';
     if (selectedMetric === 'overallWellbeing') {
@@ -412,17 +427,63 @@ const SymptomPatterns = () => {
 
       {/* Header */}
       <header className="patterns-header">
-        <button onClick={() => navigate(-1)} className="patterns-back-btn">
-          <ArrowLeft size={20} />
-          <span>Back</span>
-        </button>
-        <div className="patterns-title-area">
+        <div className="header-left-patterns">
+          <BarChart3 className="header-icon-patterns" size={24} />
           <h1 className="patterns-title">Symptom Patterns</h1>
-          <p className="patterns-subtitle">
-            {stats.daysTracked} day{stats.daysTracked !== 1 ? 's' : ''} tracked in the last {timeRange} days
-          </p>
+        </div>
+
+        <div className="patterns-header-actions">
+          <button 
+            className="patterns-action-btn"
+            onClick={() => navigate('/dashboard')}
+          >
+            <ArrowLeft size={18} />
+            <span>Back to Dashboard</span>
+          </button>
+
+          <div className="profile-section-patterns">
+            <button 
+              className="profile-circle-patterns"
+              onClick={() => setShowProfileMenu(!showProfileMenu)}
+              onBlur={() => setTimeout(() => setShowProfileMenu(false), 200)}
+            >
+              {getInitials(profile?.name)}
+            </button>
+
+            {showProfileMenu && (
+              <div className="profile-dropdown-patterns">
+                <button 
+                  className="dropdown-item-patterns"
+                  onMouseDown={(e) => {
+                    e.preventDefault();
+                    setShowProfileMenu(false);
+                    navigate('/personal-settings');
+                  }}
+                >
+                  Settings
+                </button>
+                <button 
+                  className="dropdown-item-patterns logout"
+                  onMouseDown={(e) => {
+                    e.preventDefault();
+                    setShowProfileMenu(false);
+                    handleLogout();
+                  }}
+                >
+                  Log out
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </header>
+
+      {/* Subtitle */}
+      <div className="patterns-subtitle-section">
+        <p className="patterns-subtitle">
+          {stats.daysTracked} day{stats.daysTracked !== 1 ? 's' : ''} tracked in the last {timeRange} days
+        </p>
+      </div>
 
       {/* Controls bar */}
       <div className="patterns-controls">

@@ -10,7 +10,7 @@ import Dashboard           from './components/Dashboard/Dashboard';
 import SignInPage          from './components/SignIn/SignInPage';
 import ForgotPasswordPage  from './components/SignIn/ForgotPasswordPage';
 import PersonalSettings    from './components/Settings/PersonalSettings';
-import SymptomTracker      from './components/SymptomTracker/SymptomTracker';
+import SymptomTracker      from './components/SymptomTracker/SymptomTrackerNew';
 import SymptomPatterns     from './components/SymptomPatterns/SymptomPatterns';
 import './App.css';
 
@@ -109,9 +109,14 @@ function AppRoutes() {
 
 // ── App root — AuthProvider wraps everything ──────────────────────────────────
 function App() {
+  // Use basename only for GitHub Pages, not for local development
+  const basename = process.env.NODE_ENV === 'production' && window.location.hostname.includes('github.io')
+    ? '/energy_balance_wo_watch'
+    : '';
+    
   return (
     <AuthProvider>
-      <Router basename="/energy_balance_wo_watch">
+      <Router basename={basename}>
         <div className="App">
           <AppRoutes />
           <LccAdmin app={app} />            {/* ← ADD */}
